@@ -1,0 +1,23 @@
+# OS / local tooling
+.DS_Store
+.claude/settings.local.json
+
+# Secrets (keep the .example templates)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[oc]
+*.egg-info
+.venv/
+.pytest_cache/
+.ruff_cache/
+backend/build/
+backend/dist/
+backend/wheels/
+
+# Backend local data / tests
+backend/dev.db
+backend/tests/

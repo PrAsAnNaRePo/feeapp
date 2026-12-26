@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+/* One ink, one ledger green, one warning tone. Everything else is a step of the paper. */
+@theme {
+  --color-paper: #f1f4ef; /* page: faint ledger-green white */
+  --color-sheet: #fbfcfa; /* raised surfaces */
+  --color-band: #e7ede4; /* hover, selected, ledger bands */
+  --color-rule: #d6ded3; /* hairlines */
+  --color-ink: #16211b;
+  --color-muted: #56635b;
+  --color-faint: #7d8a82;
+  --color-accent: #1d4734; /* ledger green */
+  --color-accent-deep: #14362a;
+  --color-accent-ink: #f4f8f3;
+  --color-check: #2c6a4c; /* form controls: one step lighter so it reads green, not black */
+  --color-warn: #8f3d2c; /* overdue, destructive */
+
+  --font-display: var(--font-sentient), ui-serif, Georgia, serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+::selection {
+  background: #cfdccb;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@layer components {
+  /* ---- type ---- */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 450;
+    letter-spacing: -0.01em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .label {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  /* ---- buttons: one filled action per view; everything else is quiet ---- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 7px;
+    font-weight: 550;
+    white-space: nowrap;
+    transition: background-color 120ms ease, color 120ms ease;
+    cursor: pointer;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .btn-primary:not(:disabled):hover {
+    background: var(--color-accent-deep);
+  }
+  .btn-quiet {
+    color: var(--color-ink);
+  }
+  .btn-quiet:not(:disabled):hover {
+    background: var(--color-band);
+  }
+  .btn-danger {
+    color: var(--color-warn);
+  }
+  .btn-danger:not(:disabled):hover {
+    background: #f3e6e2;
+  }
+  .btn-sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  /* ---- form controls ---- */
+  .input {
+    width: 100%;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 7px;
+    background: var(--color-sheet);
+    border: 1px solid var(--color-rule);
+    color: var(--color-ink);
+    transition: border-color 120ms ease;
+  }
+  .input:hover {
+    border-color: #c3cdc0;
+  }
+  .input:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+  .input::placeholder {
+    color: var(--color-faint);
+  }
+  select.input {
+    appearance: none;
+    padding-right: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2356635b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+  }
+  textarea.input {
+    height: auto;
+    padding: 8px 11px;
+  }
+
+  /* ---- surfaces ---- */
+  .sheet {
+    background: var(--color-sheet);
+    border-radius: 12px;
+    /* self-coloured edge + soft top lip instead of a drawn border */
+    box-shadow:
+      0 0 0 1px rgb(22 33 27 / 0.07),
+      inset 0 1px 0 rgb(255 255 255 / 0.9);
+  }
+
+  /* ---- ledger tables: green-bar banding, numbers on one axis ---- */
+  .ledger {
+    position: relative; /* keeps sr-only header text inside a scrolling table, not stretching the page */
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .ledger th {
+    text-align: left;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--color-muted);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-rule);
+    white-space: nowrap;
+  }
+  .ledger td {
+    padding: 11px 14px;
+    vertical-align: middle;
+    background: var(--color-sheet); /* opaque so sticky columns don't show through */
+  }
+  .ledger tbody tr:nth-child(even) td {
+    background: #f2f5ef;
+  }
+  .ledger tbody tr[data-href] {
+    cursor: pointer;
+  }
+  .ledger tbody tr[data-href]:hover td {
+    background: var(--color-band);
+  }
+  .ledger tbody tr td:first-child {
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+  }
+  .ledger tbody tr td:last-child {
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+  }
+  .ledger .r {
+    text-align: right;
+  }
+}
+
+/* ---- dialogs: native <dialog>; content is visible even if no transition runs ---- */
+dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgb(22 33 27 / 0.08),
+    0 18px 40px -12px rgb(20 54 42 / 0.28);
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  transition:
+    opacity 160ms ease,
+    translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+dialog::backdrop {
+  background: rgb(22 33 27 / 0.28);
+  transition:
+    opacity 160ms ease,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+dialog.drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(480px, 100vw);
+  border-radius: 14px 0 0 14px;
+}
+@starting-style {
+  dialog.drawer[open] {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog,
+  dialog::backdrop {
+    transition: none;
+  }
+}
+
+/* ---- the receipt: one bespoke silhouette, used on the parent's pay page ---- */
+.receipt-wrap {
+  /* tight, directional shadow that follows the perforated edge (a box-shadow would be clipped) */
+  filter: drop-shadow(0 1px 0.5px rgb(20 54 42 / 0.12)) drop-shadow(0 6px 12px rgb(20 54 42 / 0.06));
+}
+.receipt {
+  --notch: 7px;
+  background: var(--color-sheet);
+  border-radius: 14px 14px 0 0;
+  /* perforation: a row of half-circles cut from the bottom edge */
+  mask:
+    radial-gradient(circle var(--notch) at 50% 100%, #0000 calc(100% - 0.5px), #000) 50% 100% / calc(var(--notch) * 3) 100% repeat-x;
+  padding-bottom: calc(var(--notch) * 4); /* clear the cut */
+}

@@ -1,0 +1,76 @@
+# Local stack:  docker-compose up --build
+# App: http://localhost:3000   API: http://localhost:8000/docs
+# Defaults are for local use only. Set real secrets in a .env file next to this one.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: feeapp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-feeapp}
+      POSTGRES_DB: feeapp
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432" # for migrations / tests from the host
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feeapp"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    image: feeapp-api
+    environment: &api-env
+      ENVIRONMENT: ${ENVIRONMENT:-local}
+      DATABASE_URL: postgresql+asyncpg://feeapp:${POSTGRES_PASSWORD:-feeapp}@db:5432/feeapp
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me}
+      CORS_ORIGINS: '["${PUBLIC_APP_URL:-http://localhost:3000}"]'
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:3000}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+      PAYMENT_GATEWAY: ${PAYMENT_GATEWAY:-fake}
+      CASHFREE_ENV: ${CASHFREE_ENV:-sandbox}
+      CASHFREE_PARTNER_API_KEY: ${CASHFREE_PARTNER_API_KEY:-}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-console}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    image: feeapp-api
+    command: ["arq", "app.worker.WorkerSettings"]
+    environment: *api-env
+    depends_on:
+      api:
+        condition: service_healthy # api has applied migrations
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
